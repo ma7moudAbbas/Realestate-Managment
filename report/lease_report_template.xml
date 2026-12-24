@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_lease_summary">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="row">
+                            <div class="col-8">
+                                <h2>Lease Summary: <span t-field="o.name"/></h2>
+                                <p class="text-muted mb-0">
+                                    <strong>Tenant:</strong> <span t-field="o.tenant_id.name"/> |
+                                    <strong>Property:</strong> <span t-field="o.property_id.name"/>
+                                </p>
+                            </div>
+                            <div class="col-4 text-end">
+                                <t t-if="o.state == 'active'">
+                                    <span class="badge rounded-pill text-bg-success fs-5 p-2 px-3">Active</span>
+                                </t>
+                                <t t-elif="o.state == 'draft'">
+                                    <span class="badge rounded-pill text-bg-secondary fs-5 p-2 px-3">Draft</span>
+                                </t>
+                                <t t-elif="o.state == 'expired'">
+                                    <span class="badge rounded-pill text-bg-danger fs-5 p-2 px-3">Expired</span>
+                                </t>
+                                <t t-else="">
+                                    <span class="badge rounded-pill text-bg-warning fs-5 p-2 px-3"><span t-field="o.state"/></span>
+                                </t>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="col-6">
+                                <h5 class="border-bottom pb-1">Lease Information</h5>
+                                <table class="table table-sm table-borderless">
+                                    <tr>
+                                        <td><strong>Lease Reference:</strong></td>
+                                        <td><span t-field="o.name"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Property:</strong></td>
+                                        <td><span t-field="o.property_id.name"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Tenant:</strong></td>
+                                        <td><span t-field="o.tenant_id.name"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Start Date:</strong></td>
+                                        <td><span t-field="o.start_date"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>End Date:</strong></td>
+                                        <td><span t-field="o.end_date"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Duration:</strong></td>
+                                        <td><span t-field="o.duration_months"/> months</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Responsible Agent:</strong></td>
+                                        <td><span t-field="o.user_id.name"/></td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <div class="col-6">
+                                <h5 class="border-bottom pb-1">Financial Summary</h5>
+                                <table class="table table-sm table-borderless">
+                                    <tr>
+                                        <td><strong>Monthly Rent:</strong></td>
+                                        <td>
+                                            <span t-field="o.monthly_rent"
+                                                  t-options="{'widget': 'monetary', 'display_currency': env.company.currency_id}"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Deposit Paid:</strong></td>
+                                        <td>
+                                            <span t-field="o.deposit_paid"
+                                                  t-options="{'widget': 'monetary', 'display_currency': env.company.currency_id}"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Total Contract Value:</strong></td>
+                                        <td>
+                                            <span t-field="o.total_rent"
+                                                  t-options="{'widget': 'monetary', 'display_currency': env.company.currency_id}"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Maintenance Cost:</strong></td>
+                                        <td class="text-danger">
+                                            <span t-esc="lease_maintenance_costs.get(o.id, 0.0)"
+                                                  t-options="{'widget': 'monetary', 'display_currency': env.company.currency_id}"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Net Yield:</strong></td>
+                                        <td t-att-class="'text-success' if lease_net_yields.get(o.id, 0.0) &gt;= 0 else 'text-danger'">
+                                            <span t-esc="lease_net_yields.get(o.id, 0.0)"
+                                                  t-options="{'widget': 'monetary', 'display_currency': env.company.currency_id}"/>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <h5 class="border-bottom pb-1">Related Maintenance Requests</h5>
+                                <t t-set="requests" t-value="lease_maintenances.get(o.id, o.env['real_estate.maintenance.request'])"/>
+                                <t t-if="requests">
+                                    <table class="table table-sm table-bordered mt-2">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Request</th>
+                                                <th>Issue Type</th>
+                                                <th>Urgency</th>
+                                                <th>Status</th>
+                                                <th>Scheduled Date</th>
+                                                <th>Assigned To</th>
+                                                <th class="text-end">Cost</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-foreach="requests" t-as="req">
+                                                <tr>
+                                                    <td><span t-field="req.name"/></td>
+                                                    <td><span t-field="req.issue_type"/></td>
+                                                    <td>
+                                                        <t t-if="req.urgency in ('high', 'emergency')">
+                                                            <span class="badge text-bg-danger"><span t-field="req.urgency"/></span>
+                                                        </t>
+                                                        <t t-elif="req.urgency == 'medium'">
+                                                            <span class="badge text-bg-warning"><span t-field="req.urgency"/></span>
+                                                        </t>
+                                                        <t t-else="">
+                                                            <span class="badge text-bg-secondary"><span t-field="req.urgency"/></span>
+                                                        </t>
+                                                    </td>
+                                                    <td><span t-field="req.state"/></td>
+                                                    <td><span t-field="req.scheduled_date"/></td>
+                                                    <td><span t-field="req.assigned_to.name"/></td>
+                                                    <td class="text-end">
+                                                        <span t-field="req.actual_cost"
+                                                              t-options="{'widget': 'monetary', 'display_currency': env.company.currency_id}"/>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td colspan="7">
+                                                        <small><strong>Description:</strong> <span t-field="req.description"/></small>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                        <tfoot>
+                                            <tr class="table-light fw-bold">
+                                                <td colspan="6" class="text-end">Total Maintenance Expense:</td>
+                                                <td class="text-end text-danger">
+                                                    <span t-esc="lease_maintenance_costs.get(o.id, 0.0)"
+                                                          t-options="{'widget': 'monetary', 'display_currency': env.company.currency_id}"/>
+                                                </td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </t>
+                                <t t-else="">
+                                    <p class="text-muted mt-2">No maintenance requests found for this lease.</p>
+                                </t>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4" t-if="o.notes">
+                            <div class="col-12">
+                                <h5 class="border-bottom pb-1">Lease Terms</h5>
+                                <div class="p-2 border rounded bg-light">
+                                    <p class="mb-0" t-field="o.notes"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

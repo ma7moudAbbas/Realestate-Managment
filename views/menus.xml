@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <!-- Main Menu (Top Level) -->
+  <menuitem id="menu_real_estate_root" name="Real Estate" sequence="10"/>
+  <!-- Properties Menu -->
+  <menuitem id="menu_property" name="Properties" parent="menu_real_estate_root" action="action_property" sequence="10"/>
+  <!-- Tenants Menu -->
+  <menuitem id="menu_tenant" name="Tenants" parent="menu_real_estate_root" action="action_tenant" sequence="20"/>
+  <!-- Leases Menu -->
+  <menuitem id="menu_lease" name="Leases" parent="menu_real_estate_root" action="action_lease" sequence="30"/>
+  <!-- Payments Menu -->
+  <menuitem id="menu_payment_method" name="Payments" parent="menu_real_estate_root" action="action_lease_payment" sequence="40"/>
+  <!-- Maintenance Requests Menu -->
+  <menuitem id="menu_maintenance" name="Maintenance" parent="menu_real_estate_root" action="action_maintenance_request" sequence="50"/>
+  <!-- Main Reporting Menu -->
+  <menuitem id="menu_real_estate_reports" name="Reporting" parent="menu_real_estate_root" sequence="60"/>
+  <!-- Submenu for Rent Roll Report -->
+  <menuitem id="menu_rent_roll_report" name="Rent Roll Report" parent="menu_real_estate_reports" action="action_rent_roll_wizard" sequence="10"/>
+  <!-- Submenu for Maintenance Report -->
+  <menuitem id="menu_maintenance_report" name="Maintenance Report" parent="menu_real_estate_reports" action="action_maintenance_request_report_wizard" sequence="20"/>
+</odoo>

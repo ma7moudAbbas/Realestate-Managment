@@ -1,0 +1,25 @@
+<odoo>
+    <record id="action_report_property_summary" model="ir.actions.report">
+        <field name="name">Property Summary</field>
+        <field name="model">real_estate.property</field>
+        <!-- Print report in PDF or HTML -->
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">real_estate.report_property_summary</field>
+        <field name="report_file">real_estate.report_property_summary</field>
+        <!-- Ability to print report from the property form view or from the property list view -->
+        <field name="binding_model_id" ref="model_real_estate_property"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">'Property Summary - %s' % (object.name)</field>
+    </record>
+
+    <record id="action_report_lease_summary" model="ir.actions.report">
+        <field name="name">Lease Summary</field>
+        <field name="model">real_estate.lease</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">real_estate.report_lease_summary</field>
+        <field name="report_file">real_estate.report_lease_summary</field>
+        <field name="binding_model_id" ref="model_real_estate_lease"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">'Lease Summary - %s' % (object.name)</field>
+    </record>
+</odoo>

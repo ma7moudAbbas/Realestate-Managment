@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <!-- Lease Wizard Form View -->
+  <record id="view_lease_wizard_form" model="ir.ui.view">
+    <field name="name">lease wizard form</field>
+    <field name="model">lease.wizard</field>
+    <field name="arch" type="xml">
+      <form string="Create New Lease">
+        <sheet>
+          <group>
+            <group string="Contract &amp; Property">
+              <field name="name"/>
+              <field name="property_id" readonly="context.get('default_property_id', False)"/>
+              <field name="tenant_id"/>
+              <field name="user_id"/>
+              <field name="state"/>
+            </group>
+            <group string="Duration">
+              <field name="start_date"/>
+              <field name="end_date"/>
+              <field name="duration_months"/>
+            </group>
+          </group>
+          <group>
+            <group string="Financials">
+              <field name="monthly_rent"/>
+              <field name="deposit_paid"/>
+              <field name="total_rent"/>
+            </group>
+          </group>
+          <group string="Notes">
+            <field name="notes" nolabel="1" colspan="2"/>
+          </group>
+        </sheet>
+        <footer>
+          <button name="action_submit_request" string="Submit Request" type="object" class="oe_highlight"/>
+          <button string="Cancel" class="btn-secondary" special="cancel"/>
+        </footer>
+      </form>
+    </field>
+  </record>
+  <!-- Lease Wizard Action Window -->
+  <record id="action_lease_wizard" model="ir.actions.act_window">
+    <field name="name">Create Lease</field>
+    <field name="res_model">lease.wizard</field>
+    <field name="view_mode">form</field>
+    <field name="target">new</field>
+  </record>
+</odoo>

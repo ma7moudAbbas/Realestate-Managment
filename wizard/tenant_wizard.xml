@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <!-- Tenant Wizard Form View -->
+  <!-- create tenant from crm module -->
+  <record id="view_tenant_wizard_form" model="ir.ui.view">
+    <field name="name">tenant wizard form</field>
+    <field name="model">tenant.wizard</field>
+    <field name="arch" type="xml">
+      <form string="Create New Tenant">
+        <sheet>
+          <group>
+            <field name="name"/>
+            <field name="email"/>
+            <field name="phone"/>
+            <field name="mobile"/>
+            <field name="crm_id"/>
+          </group>
+        </sheet>
+        <footer>
+          <button name="action_submit_request" string="Submit Request" type="object" class="oe_highlight"/>
+          <button string="Cancel" class="btn-secondary" special="cancel"/>
+        </footer>
+      </form>
+    </field>
+  </record>
+  <!-- Tenant Wizard Action Window -->
+  <record id="action_tenant_wizard" model="ir.actions.act_window">
+    <field name="name">Create Tenant</field>
+    <field name="res_model">tenant.wizard</field>
+    <field name="view_mode">form</field>
+    <field name="target">new</field>
+  </record>
+</odoo>

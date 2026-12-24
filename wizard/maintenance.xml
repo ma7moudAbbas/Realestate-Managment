@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Maintenance Request Wizard Form View -->
+    <record id="view_maintenance_request_wizard_form" model="ir.ui.view">
+        <field name="name">maintenance.request.wizard.form</field>
+        <field name="model">maintenance.request.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Create Maintenance Request">
+                <sheet>
+                    <group>
+                        <group string="Contract &amp; Property">
+                            <field name="lease_id" readonly="context.get('default_lease_id', False)"/>
+                            <field name="property_id"/>
+                        </group>
+                        <group string="Tenant Information">
+                            <field name="tenant_id"/>
+                            <field name="tenant_phone"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Issue Classification">
+                            <field name="issue_type"/>
+                            <field name="urgency"/>
+                        </group>
+                        <group string="Scheduling">
+                            <field name="preferred_date"/>
+                        </group>
+                    </group>
+                    <group string="Problem Details">
+                        <field name="description" placeholder="Describe the maintenance issue in detail..."/>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_submit_request" string="Submit Request" type="object" class="oe_highlight"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Maintenance Request Wizard Action Window -->
+    <record id="action_maintenance_request_wizard" model="ir.actions.act_window">
+        <field name="name">Create Maintenance Request</field>
+        <field name="res_model">maintenance.request.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

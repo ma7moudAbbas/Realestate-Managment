@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Odoo runtime data
+.filestore/
+*.log
+*.sql
+*.dump
+*.zip
+
+# Editors and local tooling
+.idea/
+.vscode/
+
+# Secrets and local configuration
+.env
+.env.*
+*.conf
+*.conf.local
+
+# Generated analysis data
+graphify-out/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+!docker/odoo.conf

@@ -1,0 +1,358 @@
+<odoo>
+    <template id="report_property_summary">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="row">
+                            <div class="col-8">
+                                <h2>Property Summary: <span t-field="o.name"/></h2>
+                                <p class="text-muted mb-0">
+                                    <strong>Property Type:</strong> <span t-field="o.property_type"/> | 
+                                    <strong>Postcode:</strong> <span t-field="o.postcode" t-if="o.postcode"/><span t-else="">N/A</span>
+                                </p>
+                            </div>
+                            <div class="col-4 text-end">
+                                <t t-if="o.state == 'available'">
+                                    <span class="badge rounded-pill text-bg-success fs-5 p-2 px-3">Available</span>
+                                </t>
+                                <t t-elif="o.state == 'rented'">
+                                    <span class="badge rounded-pill text-bg-info fs-5 p-2 px-3">Rented / Occupied</span>
+                                </t>
+                                <t t-elif="o.state == 'sold'">
+                                    <span class="badge rounded-pill text-bg-warning fs-5 p-2 px-3">Sold</span>
+                                </t>
+                                <t t-elif="o.state == 'draft'">
+                                    <span class="badge rounded-pill text-bg-secondary fs-5 p-2 px-3">Draft</span>
+                                </t>
+                                <t t-else="">
+                                    <span class="badge rounded-pill text-bg-secondary fs-5 p-2 px-3"><span t-field="o.state"/></span>
+                                </t>
+                            </div>
+                        </div>
+
+                        <!-- Top KPI Cards: Occupancy Rate, Payments Collected, Maintenance Costs, Net Cashflow -->
+                        <div class="row mt-4 mb-4">
+                            <div class="col-3">
+                                <div class="card p-3 border rounded shadow-sm text-center bg-light">
+                                    <div class="text-muted text-uppercase small fw-bold">Occupancy Rate</div>
+                                    <h3 class="mt-2 mb-1 text-primary">
+                                        <t t-esc="'%.1f' % occupancy_rate"/>%
+                                    </h3>
+                                    <small class="text-muted">
+                                        <t t-if="total_properties &gt; 1">
+                                            <t t-esc="occupied_count"/> / <t t-esc="total_properties"/> occupied
+                                        </t>
+                                        <t t-else="">
+                                            Portfolio: <t t-esc="'%.1f' % portfolio_occupancy_rate"/>%
+                                        </t>
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="card p-3 border rounded shadow-sm text-center bg-light">
+                                    <div class="text-muted text-uppercase small fw-bold">Rent Collected</div>
+                                    <h3 class="mt-2 mb-1 text-success">
+                                        <span t-esc="total_paid_by_property.get(o.id, 0.0)" 
+                                              t-options="{'widget': 'monetary', 'display_currency': env.company.currency_id}"/>
+                                    </h3>
+                                    <small class="text-muted">
+                                        Pending: <span t-esc="total_pending_by_property.get(o.id, 0.0)" t-options="{'widget': 'monetary', 'display_currency': env.company.currency_id}"/>
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="card p-3 border rounded shadow-sm text-center bg-light">
+                                    <div class="text-muted text-uppercase small fw-bold">Maintenance Costs</div>
+                                    <h3 class="mt-2 mb-1 text-danger">
+                                        <span t-esc="maintenance_costs.get(o.id, 0.0)" 
+                                              t-options="{'widget': 'monetary', 'display_currency': env.company.currency_id}"/>
+                                    </h3>
+                                    <small class="text-muted">
+                                        <t t-esc="len(maintenance_requests.get(o.id, []))"/> request(s)
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="card p-3 border rounded shadow-sm text-center bg-light">
+                                    <div class="text-muted text-uppercase small fw-bold">Net Cashflow</div>
+                                    <h3 class="mt-2 mb-1" t-att-class="'text-success' if net_income_by_property.get(o.id, 0.0) &gt;= 0 else 'text-danger'">
+                                        <span t-esc="net_income_by_property.get(o.id, 0.0)" 
+                                              t-options="{'widget': 'monetary', 'display_currency': env.company.currency_id}"/>
+                                    </h3>
+                                    <small class="text-muted">
+                                        Rent: <span t-field="o.price" t-options="{'widget': 'monetary', 'display_currency': env.company.currency_id}"/>/mo
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Property Details -->
+                        <div class="row mt-4">
+                            <div class="col-6">
+                                <h5 class="border-bottom pb-1">Property Description</h5>
+                                <p class="text-muted" t-if="o.description" t-field="o.description"/>
+                                <p class="text-muted" t-else="">No description provided.</p>
+                                
+                                <p class="mb-1" t-if="o.agent_id">
+                                    <strong>Assigned Agent:</strong> <span t-field="o.agent_id.name"/>
+                                </p>
+                                <p class="mb-1" t-if="o.date_availability">
+                                    <strong>Available From:</strong> <span t-field="o.date_availability"/>
+                                </p>
+                            </div>
+                            <div class="col-6">
+                                <h5 class="border-bottom pb-1">Specifications &amp; Dimensions</h5>
+                                <table class="table table-sm table-borderless">
+                                    <tr>
+                                        <td><strong>Living Area:</strong></td>
+                                        <td><span t-field="o.living_area"/> sqm</td>
+                                    </tr>
+                                    <tr t-if="o.total_area">
+                                        <td><strong>Total Area:</strong></td>
+                                        <td><span t-field="o.total_area"/> sqm</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Bedrooms:</strong></td>
+                                        <td><span t-field="o.bedrooms"/></td>
+                                    </tr>
+                                    <tr t-if="o.facades">
+                                        <td><strong>Facades:</strong></td>
+                                        <td><span t-field="o.facades"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Garage:</strong></td>
+                                        <td><span t-if="o.garage" class="text-success fw-bold">Yes</span><span t-else="" class="text-muted">No</span></td>
+                                    </tr>
+                                    <tr t-if="o.garden">
+                                        <td><strong>Garden:</strong></td>
+                                        <td>
+                                            <span t-field="o.garden_area"/> sqm 
+                                            <t t-if="o.garden_orientation">(<span t-field="o.garden_orientation"/>)</t>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Current Lease Info -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <h5 class="border-bottom pb-1">Active Lease Details</h5>
+                                <t t-set="active_lease" t-value="o.lease_ids.filtered(lambda l: l.state == 'active')[:1]"/>
+                                <t t-if="active_lease">
+                                    <table class="table table-sm table-bordered">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Lease Ref</th>
+                                                <th>Tenant</th>
+                                                <th>Monthly Rent</th>
+                                                <th>Start Date</th>
+                                                <th>End Date</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td><span t-field="active_lease.name"/></td>
+                                                <td><span t-field="active_lease.tenant_id.name"/></td>
+                                                <td>
+                                                    <span t-field="active_lease.monthly_rent" 
+                                                          t-options="{'widget': 'monetary', 'display_currency': env.company.currency_id}"/>
+                                                </td>
+                                                <td><span t-field="active_lease.start_date"/></td>
+                                                <td><span t-field="active_lease.end_date"/></td>
+                                                <td><span class="badge rounded-pill text-bg-success">Active</span></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </t>
+                                <t t-else="">
+                                    <p class="text-muted">No active lease agreement for this property.</p>
+                                </t>
+                            </div>
+                        </div>
+
+                        <!-- Maintenance Overview & Costs (Last 6 Months) -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between align-items-center border-bottom pb-1">
+                                    <h5 class="mb-0">Maintenance Overview (Last 6 Months)</h5>
+                                    <div>
+                                        <strong>Total Maintenance Costs: </strong>
+                                        <span class="text-danger fw-bold fs-6" 
+                                              t-esc="maintenance_costs.get(o.id, 0.0)" 
+                                              t-options="{'widget': 'monetary', 'display_currency': env.company.currency_id}"/>
+                                    </div>
+                                </div>
+                                <t t-set="prop_requests" t-value="maintenance_requests.get(o.id, o.env['real_estate.maintenance.request'])"/>
+                                <t t-if="prop_requests">
+                                    <table class="table table-sm table-bordered mt-2">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Reference</th>
+                                                <th>Issue Type</th>
+                                                <th>Urgency</th>
+                                                <th>Status</th>
+                                                <th>Date</th>
+                                                <th class="text-end">Actual Cost</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-foreach="prop_requests" t-as="m">
+                                                <tr>
+                                                    <td><span t-field="m.name"/></td>
+                                                    <td><span t-field="m.issue_type"/></td>
+                                                    <td>
+                                                        <t t-if="m.urgency in ('high', 'emergency')">
+                                                            <span class="badge text-bg-danger"><span t-field="m.urgency"/></span>
+                                                        </t>
+                                                        <t t-else="">
+                                                            <span class="badge text-bg-secondary"><span t-field="m.urgency"/></span>
+                                                        </t>
+                                                    </td>
+                                                    <td><span t-field="m.state"/></td>
+                                                    <td>
+                                                        <span t-field="m.completion_date" t-if="m.completion_date"/>
+                                                        <span t-field="m.scheduled_date" t-elif="m.scheduled_date"/>
+                                                        <span t-field="m.create_date" t-else="" t-options="{'widget': 'date'}"/>
+                                                    </td>
+                                                    <td class="text-end">
+                                                        <span t-field="m.actual_cost" 
+                                                              t-options="{'widget': 'monetary', 'display_currency': env.company.currency_id}"/>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                        <tfoot>
+                                            <tr class="table-light fw-bold">
+                                                <td colspan="5" class="text-end">Total Maintenance Expense:</td>
+                                                <td class="text-end text-danger">
+                                                    <span t-esc="maintenance_costs.get(o.id, 0.0)" 
+                                                          t-options="{'widget': 'monetary', 'display_currency': env.company.currency_id}"/>
+                                                </td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </t>
+                                <t t-else="">
+                                    <p class="text-muted mt-2">No maintenance requests recorded in the last 6 months.</p>
+                                </t>
+                            </div>
+                        </div>
+
+                        <!-- Payment History & Financial Summary -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between align-items-center border-bottom pb-1">
+                                    <h5 class="mb-0">Payment History</h5>
+                                    <div>
+                                        <span class="me-3">
+                                            <strong>Total Paid: </strong>
+                                            <span class="text-success fw-bold" 
+                                                  t-esc="total_paid_by_property.get(o.id, 0.0)" 
+                                                  t-options="{'widget': 'monetary', 'display_currency': env.company.currency_id}"/>
+                                        </span>
+                                        <span>
+                                            <strong>Pending / Due: </strong>
+                                            <span class="text-warning fw-bold" 
+                                                  t-esc="total_pending_by_property.get(o.id, 0.0)" 
+                                                  t-options="{'widget': 'monetary', 'display_currency': env.company.currency_id}"/>
+                                        </span>
+                                    </div>
+                                </div>
+                                <t t-set="payments" t-value="property_payments.get(o.id, o.env['lease.payment'])"/>
+                                <t t-if="payments">
+                                    <table class="table table-sm table-bordered mt-2">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Payment Ref</th>
+                                                <th>Lease</th>
+                                                <th>Tenant</th>
+                                                <th>Due Date</th>
+                                                <th>Payment Date</th>
+                                                <th>Method</th>
+                                                <th class="text-end">Amount</th>
+                                                <th class="text-center">Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-foreach="payments" t-as="p">
+                                                <tr>
+                                                    <td><span t-field="p.name"/></td>
+                                                    <td><span t-field="p.lease_id.name"/></td>
+                                                    <td><span t-field="p.tenant_id.name"/></td>
+                                                    <td><span t-field="p.due_date"/></td>
+                                                    <td><span t-field="p.payment_date" t-if="p.payment_date"/><span t-else="" class="text-muted">-</span></td>
+                                                    <td><span t-field="p.payment_method"/></td>
+                                                    <td class="text-end">
+                                                        <span t-field="p.amount" 
+                                                              t-options="{'widget': 'monetary', 'display_currency': env.company.currency_id}"/>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <t t-if="p.state in ('paid', 'reconciled')">
+                                                            <span class="badge text-bg-success"><span t-field="p.state"/></span>
+                                                        </t>
+                                                        <t t-elif="p.state == 'pending'">
+                                                            <span class="badge text-bg-warning"><span t-field="p.state"/></span>
+                                                        </t>
+                                                        <t t-elif="p.state == 'draft'">
+                                                            <span class="badge text-bg-secondary"><span t-field="p.state"/></span>
+                                                        </t>
+                                                        <t t-else="">
+                                                            <span class="badge text-bg-light"><span t-field="p.state"/></span>
+                                                        </t>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                        <tfoot>
+                                            <tr class="table-light">
+                                                <td colspan="6" class="text-end fw-bold">Total Invoiced / Scheduled:</td>
+                                                <td class="text-end fw-bold">
+                                                    <span t-esc="total_payments_by_property.get(o.id, 0.0)" 
+                                                          t-options="{'widget': 'monetary', 'display_currency': env.company.currency_id}"/>
+                                                </td>
+                                                <td></td>
+                                            </tr>
+                                            <tr class="table-light">
+                                                <td colspan="6" class="text-end fw-bold text-success">Total Collected (Paid):</td>
+                                                <td class="text-end fw-bold text-success">
+                                                    <span t-esc="total_paid_by_property.get(o.id, 0.0)" 
+                                                          t-options="{'widget': 'monetary', 'display_currency': env.company.currency_id}"/>
+                                                </td>
+                                                <td></td>
+                                            </tr>
+                                            <tr class="table-light" t-if="total_pending_by_property.get(o.id, 0.0) &gt; 0">
+                                                <td colspan="6" class="text-end fw-bold text-warning">Total Outstanding (Pending):</td>
+                                                <td class="text-end fw-bold text-warning">
+                                                    <span t-esc="total_pending_by_property.get(o.id, 0.0)" 
+                                                          t-options="{'widget': 'monetary', 'display_currency': env.company.currency_id}"/>
+                                                </td>
+                                                <td></td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </t>
+                                <t t-else="">
+                                    <p class="text-muted mt-2">No payments recorded for this property.</p>
+                                </t>
+                            </div>
+                        </div>
+
+                        <!-- Footer Note -->
+                        <div class="row mt-5">
+                            <div class="col-12 text-end">
+                                <p class="text-muted">
+                                    <small>
+                                        Generated on <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%Y-%m-%d %H:%M')"/>
+                                    </small>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

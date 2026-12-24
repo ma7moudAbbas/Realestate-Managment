@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <!-- Maintenance Request Tree View -->
+  <record id="view_maintenance_request_tree" model="ir.ui.view">
+    <field name="name">real_estate.maintenance.request.tree</field>
+    <field name="model">real_estate.maintenance.request</field>
+    <field name="arch" type="xml">
+      <tree string="Maintenance Requests" decoration-danger="urgency == 'emergency'" decoration-warning="urgency == 'high'">
+        <field name="name"/>
+        <field name="property_id"/>
+        <field name="tenant_id"/>
+        <field name="issue_type"/>
+        <field name="urgency" widget="badge" decoration-danger="urgency in ('high', 'emergency')" decoration-info="urgency == 'medium'"/>
+        <field name="assigned_to"/>
+        <field name="scheduled_date"/>
+        <field name="actual_cost"/>
+        <field name="state" widget="badge" decoration-success="state == 'done'" decoration-info="state == 'in_progress'" decoration-muted="state == 'cancelled'"/>
+      </tree>
+    </field>
+  </record>
+  <!-- Maintenance Request Kanban View -->
+  <record id="view_maintenance_request_kanban" model="ir.ui.view">
+    <field name="name">real_estate.maintenance.request.kanban</field>
+    <field name="model">real_estate.maintenance.request</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="state" records_draggable="0">
+        <field name="name"/>
+        <field name="property_id"/>
+        <field name="tenant_id"/>
+        <field name="issue_type"/>
+        <field name="urgency"/>
+        <field name="assigned_to"/>
+        <field name="scheduled_date"/>
+        <field name="actual_cost"/>
+        <field name="state"/>
+        <templates>
+          <t t-name="kanban-box">
+            <div t-attf-class="oe_kanban_global_click">
+              <div class="oe_kanban_details">
+                <div class="o_kanban_record_title">
+                  <strong>
+                    <field name="name"/>
+                  </strong>
+                </div>
+                <div class="o_kanban_tags mt-1 mb-2">
+                  <span class="badge text-bg-secondary me-1" t-if="record.issue_type.value">
+                    <field name="issue_type"/>
+                  </span>
+                  <span class="badge text-bg-warning me-1" t-if="record.urgency.value">
+                    <field name="urgency"/>
+                  </span>
+                </div>
+                <div class="o_kanban_record_body">
+                  <div class="mb-1">
+                    <strong>Property:</strong>
+                    <span class="ms-1"><field name="property_id"/></span>
+                  </div>
+                  <div class="mb-1">
+                    <strong>Tenant:</strong>
+                    <span class="ms-1"><field name="tenant_id"/></span>
+                  </div>
+                  <div class="mb-1">
+                    <strong>Assigned To:</strong>
+                    <span class="ms-1"><field name="assigned_to"/></span>
+                  </div>
+                  <div class="mb-1">
+                    <strong>Scheduled Date:</strong>
+                    <span class="ms-1"><field name="scheduled_date"/></span>
+                  </div>
+                  <div class="mb-1">
+                    <strong>Cost:</strong>
+                    <span class="ms-1"><field name="actual_cost"/></span>
+                  </div>
+                  <div class="mb-1">
+                    <strong>Status:</strong>
+                    <span class="ms-1"><field name="state"/></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <!-- CRON JOB FOR INCREASE SCHEDULED DATE BY 1 IF URGENCY = HIGH OR EMERGENCY -->
+  <record id="ir_cron_update_maintenance_request_scheduled_date" model="ir.cron">
+    <field name="name">Real Estate: Auto Update Scheduled Dates</field>
+    <field name="model_id" ref="model_real_estate_maintenance_request"/>
+    <field name="interval_number">1</field>
+    <field name="interval_type">days</field>
+    <field name="code">model._cron_schedule_high_urgency()</field>
+    <field name="numbercall">-1</field>
+    <field name="active">True</field>
+    <!-- <field name="doall" eval="False"/> -->
+  </record>
+  <!-- Send Reminder Cron -->
+  <record id="ir_cron_send_reminder_maintenance_request" model="ir.cron">
+    <field name="name">Real Estate: Send Reminder Maintenance Request</field>
+    <field name="model_id" ref="model_real_estate_maintenance_request"/>
+    <field name="state">code</field>
+    <field name="code">model._cron_send_reminder()</field>
+    <field name="interval_number">1</field>
+    <field name="interval_type">days</field>
+    <field name="numbercall">-1</field>
+    <field name="active">True</field>
+  </record>
+  <!-- Maintenance Request Form View -->
+  <record id="view_maintenance_request_form" model="ir.ui.view">
+    <field name="name">real_estate.maintenance.request.form</field>
+    <field name="model">real_estate.maintenance.request</field>
+    <field name="arch" type="xml">
+      <form string="Maintenance Request">
+        <header>
+          <button name="action_start" string="Start Work" type="object" invisible="state != 'new'" class="oe_highlight"/>
+          <button name="action_done" string="Mark as Repaired" type="object" invisible="state != 'in_progress'" class="oe_highlight"/>
+          <button name="action_cancel" string="Cancel Request" type="object" invisible="state in ('done', 'cancelled')"/>
+          <button name="action_reset_new" string="Reset to New" type="object" invisible="state != 'cancelled'"/>
+          <field name="state" widget="statusbar" statusbar_visible="new,in_progress,done"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <label for="name" string="Request Reference / Title"/>
+            <h1>
+              <field name="name" placeholder="e.g. Plumbing Leak in Master Bath"/>
+            </h1>
+          </div>
+          <group>
+            <group string="Location &amp; Tenant">
+              <field name="property_id"/>
+              <field name="lease_id"/>
+              <field name="tenant_id"/>
+            </group>
+            <group string="Classification">
+              <field name="issue_type"/>
+              <field name="urgency"/>
+              <field name="assigned_to"/>
+            </group>
+          </group>
+          <group>
+            <group string="Schedule &amp; Cost">
+              <field name="scheduled_date"/>
+              <field name="completion_date"/>
+              <field name="actual_cost"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Problem Details">
+              <field name="description" placeholder="Describe the issue in detail..."/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_follower_ids"/>
+          <field name="activity_ids"/>
+          <field name="message_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <!-- Maintenance Request Search View -->
+  <record id="view_maintenance_request_search" model="ir.ui.view">
+    <field name="name">real_estate.maintenance.request.search</field>
+    <field name="model">real_estate.maintenance.request</field>
+    <field name="arch" type="xml">
+      <search string="Search Maintenance Requests">
+        <field name="name"/>
+        <field name="property_id"/>
+        <field name="tenant_id"/>
+        <field name="assigned_to"/>
+        <separator/>
+        <filter string="New" name="filter_new" domain="[('state', '=', 'new')]"/>
+        <filter string="In Progress" name="filter_in_progress" domain="[('state', '=', 'in_progress')]"/>
+        <filter string="Urgent / Emergency" name="filter_urgent" domain="[('urgency', 'in', ('high', 'emergency'))]"/>
+        <separator/>
+        <group expand="0" string="Group By">
+          <filter string="Property" name="group_by_property" context="{'group_by': 'property_id'}"/>
+          <filter string="Issue Type" name="group_by_issue" context="{'group_by': 'issue_type'}"/>
+          <filter string="Status" name="group_by_state" context="{'group_by': 'state'}"/>
+          <filter string="Assigned To" name="group_by_assigned" context="{'group_by': 'assigned_to'}"/>
+        </group>
+      </search>
+    </field>
+  </record>
+  <!-- Action Window -->
+  <record id="action_maintenance_request" model="ir.actions.act_window">
+    <field name="name">Maintenance Requests</field>
+    <field name="res_model">real_estate.maintenance.request</field>
+    <field name="view_mode">tree,form,kanban</field>
+    <field name="context">{}</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">
+                Create a new maintenance or repair request
+            </p>
+    </field>
+  </record>
+  <!-- Scheduled action: auto-schedule high-urgency requests one day ahead -->
+  <record id="ir_cron_schedule_high_urgency" model="ir.cron">
+    <field name="name">Real Estate: Schedule High-Urgency Maintenance</field>
+    <field name="model_id" ref="model_real_estate_maintenance_request"/>
+    <field name="state">code</field>
+    <field name="code">model._cron_schedule_high_urgency()</field>
+    <field name="interval_number">1</field>
+    <field name="interval_type">days</field>
+    <field name="numbercall">-1</field>
+    <field name="doall" eval="False"/>
+    <field name="active" eval="True"/>
+  </record>
+</odoo>

@@ -1,0 +1,400 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Demo website branding -->
+        <record id="website.default_website" model="website">
+            <field name="name">Real Estate Management</field>
+            <field name="logo" type="base64" file="real_estate/demo/images/logo.png"/>
+        </record>
+
+        <!-- Portal user for the demo tenant (demo-only credentials: sara.benali@example.com / demo) -->
+        <record id="demo_user_sara_portal" model="res.users">
+            <field name="name">Sara Ben Ali</field>
+            <field name="login">sara.benali@example.com</field>
+            <field name="email">sara.benali@example.com</field>
+            <field name="password">demo</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_portal')])]"/>
+        </record>
+
+        <!-- CRM leads -->
+        <record id="demo_crm_lead_sara" model="crm.lead">
+            <field name="name">Prospect — Apartment near the Marina</field>
+            <field name="type">opportunity</field>
+            <field name="contact_name">Sara Ben Ali</field>
+            <field name="email_from">sara.benali@example.com</field>
+            <field name="phone">+212 600 000 001</field>
+            <field name="description">Looking for a two-bedroom apartment with a sea view and parking.</field>
+            <field name="property_type">apartment</field>
+            <field name="preferred_budget">2000.0</field>
+            <field name="expected_revenue">2000.0</field>
+        </record>
+
+        <record id="demo_crm_lead_youssef" model="crm.lead">
+            <field name="name">Prospect — Family house in Rabat</field>
+            <field name="type">opportunity</field>
+            <field name="contact_name">Youssef El Amrani</field>
+            <field name="email_from">youssef.elamrani@example.com</field>
+            <field name="phone">+212 600 000 002</field>
+            <field name="description">Relocating for work and looking for a long-term family home near schools.</field>
+            <field name="property_type">house</field>
+            <field name="preferred_budget">2300.0</field>
+            <field name="expected_revenue">2300.0</field>
+        </record>
+
+        <record id="demo_crm_lead_amina" model="crm.lead">
+            <field name="name">Prospect — Upgrade to a larger townhouse</field>
+            <field name="type">opportunity</field>
+            <field name="contact_name">Amina Berrada</field>
+            <field name="email_from">amina.berrada@example.com</field>
+            <field name="phone">+212 600 000 003</field>
+            <field name="description">Current tenant interested in upsizing to a three-bedroom townhouse.</field>
+            <field name="property_type">villa</field>
+            <field name="preferred_budget">2600.0</field>
+            <field name="expected_revenue">2600.0</field>
+        </record>
+
+        <!-- Properties -->
+        <record id="demo_property_marina_apartment" model="real_estate.property">
+            <field name="name">Marina View Apartment</field>
+            <field name="property_type">apartment</field>
+            <field name="description">Bright two-bedroom apartment overlooking the marina, with a private balcony, fitted kitchen, secure parking, and elevator access.</field>
+            <field name="agent_id" ref="base.user_admin"/>
+            <field name="postcode">20000</field>
+            <field name="date_availability">2026-01-01</field>
+            <field name="price">1800.0</field>
+            <field name="deposit">3600.0</field>
+            <field name="bedrooms">2</field>
+            <field name="bathrooms">2</field>
+            <field name="living_area">110</field>
+            <field name="garage" eval="True"/>
+            <field name="state">available</field>
+            <field name="image" type="base64" file="real_estate/demo/images/marina_apartment.png"/>
+        </record>
+
+        <record id="demo_property_garden_villa" model="real_estate.property">
+            <field name="name">Palm Garden Villa</field>
+            <field name="property_type">villa</field>
+            <field name="description">Spacious four-bedroom family villa with a landscaped garden, shaded terrace, private pool, and covered garage.</field>
+            <field name="agent_id" ref="base.user_admin"/>
+            <field name="postcode">40000</field>
+            <field name="date_availability">2026-01-01</field>
+            <field name="price">3200.0</field>
+            <field name="deposit">6400.0</field>
+            <field name="bedrooms">4</field>
+            <field name="bathrooms">3</field>
+            <field name="living_area">240</field>
+            <field name="garage" eval="True"/>
+            <field name="garden" eval="True"/>
+            <field name="garden_area">80</field>
+            <field name="garden_orientation">south</field>
+            <field name="state">rented</field>
+            <field name="image" type="base64" file="real_estate/demo/images/palm_villa.png"/>
+        </record>
+
+        <record id="demo_property_anfa_townhouse" model="real_estate.property">
+            <field name="name">Casa Anfa Townhouse</field>
+            <field name="property_type">house</field>
+            <field name="description">Modern three-bedroom townhouse in a quiet Anfa neighborhood with a private garage and low-maintenance patio.</field>
+            <field name="agent_id" ref="base.user_admin"/>
+            <field name="postcode">20000</field>
+            <field name="date_availability">2026-03-01</field>
+            <field name="price">2400.0</field>
+            <field name="deposit">4800.0</field>
+            <field name="bedrooms">3</field>
+            <field name="bathrooms">2</field>
+            <field name="living_area">160</field>
+            <field name="garage" eval="True"/>
+            <field name="state">rented</field>
+            <field name="image" type="base64" file="real_estate/demo/images/anfa_townhouse.png"/>
+        </record>
+
+        <record id="demo_property_atlantic_office" model="real_estate.property">
+            <field name="name">Atlantic Business Center</field>
+            <field name="property_type">commercial</field>
+            <field name="description">Flexible open-plan commercial floor near Rabat Agdal with four facades, meeting rooms, fiber connectivity, and reserved parking bays.</field>
+            <field name="agent_id" ref="base.user_admin"/>
+            <field name="postcode">10000</field>
+            <field name="date_availability">2026-02-01</field>
+            <field name="price">4500.0</field>
+            <field name="deposit">9000.0</field>
+            <field name="bedrooms">0</field>
+            <field name="bathrooms">2</field>
+            <field name="living_area">320</field>
+            <field name="facades">4</field>
+            <field name="garage" eval="True"/>
+            <field name="state">available</field>
+            <field name="image" type="base64" file="real_estate/demo/images/atlantic_office.png"/>
+        </record>
+
+        <record id="demo_property_seafront_penthouse" model="real_estate.property">
+            <field name="name">Seafront Penthouse</field>
+            <field name="property_type">apartment</field>
+            <field name="description">Three-bedroom penthouse with a wraparound sea-view terrace, two parking spaces, and private roof access.</field>
+            <field name="agent_id" ref="base.user_admin"/>
+            <field name="postcode">20000</field>
+            <field name="date_availability">2026-04-01</field>
+            <field name="price">4200.0</field>
+            <field name="deposit">8400.0</field>
+            <field name="bedrooms">3</field>
+            <field name="bathrooms">3</field>
+            <field name="living_area">190</field>
+            <field name="garage" eval="True"/>
+            <field name="state">available</field>
+            <field name="image" type="base64" file="real_estate/demo/images/seafront_penthouse.png"/>
+        </record>
+
+        <record id="demo_property_medina_riad" model="real_estate.property">
+            <field name="name">Medina Courtyard Riad</field>
+            <field name="property_type">house</field>
+            <field name="description">Restored three-bedroom riad with an inner courtyard and roof terrace, formerly offered as a long-term rental.</field>
+            <field name="agent_id" ref="base.user_admin"/>
+            <field name="postcode">40000</field>
+            <field name="date_availability">2025-01-01</field>
+            <field name="price">2800.0</field>
+            <field name="deposit">5600.0</field>
+            <field name="bedrooms">3</field>
+            <field name="bathrooms">2</field>
+            <field name="living_area">175</field>
+            <field name="state">sold</field>
+        </record>
+
+        <record id="demo_property_old_studio" model="real_estate.property">
+            <field name="name">Old Town Studio</field>
+            <field name="property_type">apartment</field>
+            <field name="description">Compact one-bedroom studio in the old town; listing withdrawn after owner renovation plans.</field>
+            <field name="agent_id" ref="base.user_admin"/>
+            <field name="postcode">10000</field>
+            <field name="date_availability">2026-01-15</field>
+            <field name="price">950.0</field>
+            <field name="deposit">1900.0</field>
+            <field name="bedrooms">1</field>
+            <field name="bathrooms">1</field>
+            <field name="living_area">45</field>
+            <field name="state">cancelled</field>
+        </record>
+
+        <!-- Tenants -->
+        <record id="demo_tenant_sara" model="real_estate.tenant">
+            <field name="name">Sara Ben Ali</field>
+            <field name="email">sara.benali@example.com</field>
+            <field name="phone">+212 600 000 001</field>
+            <field name="mobile">+212 611 000 001</field>
+            <field name="city">Casablanca</field>
+            <field name="date_of_birth">1992-04-18</field>
+            <field name="company_type">individual</field>
+            <field name="crm_id" ref="demo_crm_lead_sara"/>
+            <field name="user_id" ref="demo_user_sara_portal"/>
+            <field name="notes">Prefers email contact. Portal access enabled for lease and maintenance tracking.</field>
+        </record>
+
+        <record id="demo_tenant_youssef" model="real_estate.tenant">
+            <field name="name">Youssef El Amrani</field>
+            <field name="email">youssef.elamrani@example.com</field>
+            <field name="phone">+212 600 000 002</field>
+            <field name="mobile">+212 611 000 002</field>
+            <field name="city">Rabat</field>
+            <field name="date_of_birth">1988-09-02</field>
+            <field name="company_type">individual</field>
+            <field name="crm_id" ref="demo_crm_lead_youssef"/>
+            <field name="notes">Moving to Casablanca in January; lease documents sent for signature.</field>
+        </record>
+
+        <record id="demo_tenant_amina" model="real_estate.tenant">
+            <field name="name">Amina Berrada</field>
+            <field name="email">amina.berrada@example.com</field>
+            <field name="phone">+212 600 000 003</field>
+            <field name="mobile">+212 611 000 003</field>
+            <field name="city">Casablanca</field>
+            <field name="date_of_birth">1990-07-12</field>
+            <field name="company_type">individual</field>
+            <field name="crm_id" ref="demo_crm_lead_amina"/>
+            <field name="notes">Long-term tenant; interested in renewing or upsizing.</field>
+        </record>
+
+        <record id="demo_tenant_atlas_retail" model="real_estate.tenant">
+            <field name="name">Atlas Retail Group</field>
+            <field name="email">atlas.retail@example.com</field>
+            <field name="phone">+212 522 000 004</field>
+            <field name="city">Rabat</field>
+            <field name="company_type">company</field>
+            <field name="notes">Corporate tenant evaluating office space for a regional team.</field>
+        </record>
+
+        <!-- Leases -->
+        <record id="demo_lease_villa_active" model="real_estate.lease">
+            <field name="property_id" ref="demo_property_garden_villa"/>
+            <field name="tenant_id" ref="demo_tenant_sara"/>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="start_date">2026-01-01</field>
+            <field name="end_date">2026-12-31</field>
+            <field name="monthly_rent">3200.0</field>
+            <field name="deposit_paid">6400.0</field>
+            <field name="next_payment_date">2026-12-01</field>
+            <field name="state">active</field>
+            <field name="notes">Annual lease. Rent is due on the 1st of each month by bank transfer. Two-month security deposit held.</field>
+        </record>
+
+        <record id="demo_lease_townhouse_active" model="real_estate.lease">
+            <field name="property_id" ref="demo_property_anfa_townhouse"/>
+            <field name="tenant_id" ref="demo_tenant_amina"/>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="start_date">2026-03-01</field>
+            <field name="end_date">2027-02-28</field>
+            <field name="monthly_rent">2400.0</field>
+            <field name="deposit_paid">4800.0</field>
+            <field name="next_payment_date">2026-12-01</field>
+            <field name="state">active</field>
+            <field name="notes">Twelve-month lease with an option to renew. Maintenance requests must be logged through the tenant portal.</field>
+        </record>
+
+        <record id="demo_lease_apartment_draft" model="real_estate.lease">
+            <field name="property_id" ref="demo_property_marina_apartment"/>
+            <field name="tenant_id" ref="demo_tenant_youssef"/>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="start_date">2027-01-01</field>
+            <field name="end_date">2027-12-31</field>
+            <field name="monthly_rent">1800.0</field>
+            <field name="deposit_paid">3600.0</field>
+            <field name="state">draft</field>
+            <field name="notes">Awaiting signature and first-month payment before activation.</field>
+        </record>
+
+        <record id="demo_lease_riad_expired" model="real_estate.lease">
+            <field name="property_id" ref="demo_property_medina_riad"/>
+            <field name="tenant_id" ref="demo_tenant_amina"/>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="start_date">2025-01-01</field>
+            <field name="end_date">2025-12-31</field>
+            <field name="monthly_rent">2800.0</field>
+            <field name="deposit_paid">5600.0</field>
+            <field name="state">expired</field>
+            <field name="notes">Lease completed normally; property sold to an owner-occupier in 2026.</field>
+        </record>
+
+        <!-- Payments for the active villa lease -->
+        <record id="demo_payment_villa_january" model="lease.payment">
+            <field name="lease_id" ref="demo_lease_villa_active"/>
+            <field name="due_date">2026-01-01</field>
+            <field name="amount">3200.0</field>
+            <field name="payment_date">2026-01-03</field>
+            <field name="payment_method">bank_transfer</field>
+            <field name="state">reconciled</field>
+            <field name="notes">January rent received by bank transfer.</field>
+        </record>
+
+        <record id="demo_payment_villa_february" model="lease.payment">
+            <field name="lease_id" ref="demo_lease_villa_active"/>
+            <field name="due_date">2026-02-01</field>
+            <field name="amount">3200.0</field>
+            <field name="payment_date">2026-02-02</field>
+            <field name="payment_method">bank_transfer</field>
+            <field name="state">paid</field>
+        </record>
+
+        <record id="demo_payment_villa_march" model="lease.payment">
+            <field name="lease_id" ref="demo_lease_villa_active"/>
+            <field name="due_date">2026-03-01</field>
+            <field name="amount">3200.0</field>
+            <field name="payment_date">2026-03-01</field>
+            <field name="payment_method">cash</field>
+            <field name="state">paid</field>
+            <field name="notes">Paid at the agency office.</field>
+        </record>
+
+        <record id="demo_payment_villa_april" model="lease.payment">
+            <field name="lease_id" ref="demo_lease_villa_active"/>
+            <field name="due_date">2026-04-01</field>
+            <field name="amount">3200.0</field>
+            <field name="payment_date">2026-04-01</field>
+            <field name="payment_method">check</field>
+            <field name="state">paid</field>
+        </record>
+
+        <record id="demo_payment_villa_december" model="lease.payment">
+            <field name="lease_id" ref="demo_lease_villa_active"/>
+            <field name="due_date">2026-12-01</field>
+            <field name="amount">3200.0</field>
+            <field name="payment_method">bank_transfer</field>
+            <field name="state">pending</field>
+            <field name="notes">Awaiting tenant transfer confirmation.</field>
+        </record>
+
+        <!-- Payments for the active townhouse lease -->
+        <record id="demo_payment_townhouse_march" model="lease.payment">
+            <field name="lease_id" ref="demo_lease_townhouse_active"/>
+            <field name="due_date">2026-03-01</field>
+            <field name="amount">2400.0</field>
+            <field name="payment_date">2026-03-01</field>
+            <field name="payment_method">cash</field>
+            <field name="state">paid</field>
+        </record>
+
+        <record id="demo_payment_townhouse_april" model="lease.payment">
+            <field name="lease_id" ref="demo_lease_townhouse_active"/>
+            <field name="due_date">2026-04-01</field>
+            <field name="amount">2400.0</field>
+            <field name="payment_date">2026-04-02</field>
+            <field name="payment_method">bank_transfer</field>
+            <field name="state">paid</field>
+        </record>
+
+        <record id="demo_payment_townhouse_december" model="lease.payment">
+            <field name="lease_id" ref="demo_lease_townhouse_active"/>
+            <field name="due_date">2026-12-01</field>
+            <field name="amount">2400.0</field>
+            <field name="payment_method">bank_transfer</field>
+            <field name="state">pending</field>
+        </record>
+
+        <!-- Maintenance requests -->
+        <record id="demo_maintenance_villa_ac" model="real_estate.maintenance.request">
+            <field name="property_id" ref="demo_property_garden_villa"/>
+            <field name="lease_id" ref="demo_lease_villa_active"/>
+            <field name="tenant_id" ref="demo_tenant_sara"/>
+            <field name="issue_type">air_condition</field>
+            <field name="urgency">high</field>
+            <field name="state">in_progress</field>
+            <field name="description">Living room air conditioner is not cooling properly.</field>
+            <field name="assigned_to" ref="base.user_admin"/>
+            <field name="scheduled_date">2026-12-22</field>
+        </record>
+
+        <record id="demo_maintenance_villa_plumbing" model="real_estate.maintenance.request">
+            <field name="property_id" ref="demo_property_garden_villa"/>
+            <field name="lease_id" ref="demo_lease_villa_active"/>
+            <field name="tenant_id" ref="demo_tenant_sara"/>
+            <field name="issue_type">plumbing</field>
+            <field name="urgency">medium</field>
+            <field name="state">done</field>
+            <field name="description">Kitchen sink pipe leak repaired and seal replaced.</field>
+            <field name="assigned_to" ref="base.user_admin"/>
+            <field name="scheduled_date">2026-03-10</field>
+            <field name="completion_date">2026-03-11</field>
+            <field name="actual_cost">450.0</field>
+        </record>
+
+        <record id="demo_maintenance_townhouse_appliance" model="real_estate.maintenance.request">
+            <field name="property_id" ref="demo_property_anfa_townhouse"/>
+            <field name="lease_id" ref="demo_lease_townhouse_active"/>
+            <field name="tenant_id" ref="demo_tenant_amina"/>
+            <field name="issue_type">appliance</field>
+            <field name="urgency">low</field>
+            <field name="state">done</field>
+            <field name="description">Oven thermostat replaced under the maintenance service plan.</field>
+            <field name="assigned_to" ref="base.user_admin"/>
+            <field name="scheduled_date">2026-06-14</field>
+            <field name="completion_date">2026-06-15</field>
+            <field name="actual_cost">220.0</field>
+        </record>
+
+        <record id="demo_maintenance_apartment_electrical" model="real_estate.maintenance.request">
+            <field name="property_id" ref="demo_property_marina_apartment"/>
+            <field name="issue_type">electrical</field>
+            <field name="urgency">medium</field>
+            <field name="state">new</field>
+            <field name="description">Foyer light switch intermittently fails during pre-lease inspection.</field>
+            <field name="assigned_to" ref="base.user_admin"/>
+            <field name="scheduled_date">2026-12-24</field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <!-- Property Tree View -->
+  <record id="view_property_tree" model="ir.ui.view">
+    <field name="name">real_estate.property.tree</field>
+    <field name="model">real_estate.property</field>
+    <field name="arch" type="xml">
+      <tree string="Properties" decoration-success="state == 'available'" decoration-info="state == 'rented'" decoration-muted="state == 'cancelled'">
+        <field name="name"/>
+        <field name="property_type"/>
+        <field name="postcode"/>
+        <field name="bedrooms"/>
+        <field name="living_area" string="Living Area (m²)"/>
+        <field name="price" string="Expected Price / Rent"/>
+        <field name="date_availability" optional="hide"/>
+        <field name="agent_id" widget="many2one_avatar_user"/>
+        <field name="state" widget="badge" decoration-success="state == 'available'" decoration-info="state == 'rented'" decoration-warning="state == 'sold'" decoration-muted="state == 'cancelled'"/>
+      </tree>
+    </field>
+  </record>
+
+  <!-- Property Search View -->
+  <record id="view_property_search" model="ir.ui.view">
+    <field name="name">real_estate.property.search</field>
+    <field name="model">real_estate.property</field>
+    <field name="arch" type="xml">
+      <search string="Search Property">
+        <field name="name"/>
+        <field name="postcode"/>
+        <field name="property_type"/>
+        <field name="agent_id"/>
+        <separator/>
+        <filter string="Available" name="filter_available" domain="[('state', '=', 'available')]"/>
+        <filter string="Rented" name="filter_rented" domain="[('state', '=', 'rented')]"/>
+        <filter string="Sold" name="filter_sold" domain="[('state', '=', 'sold')]"/>
+        <separator/>
+        <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+        <group expand="0" string="Group By">
+          <filter string="Property Type" name="group_by_type" context="{'group_by': 'property_type'}"/>
+          <filter string="Status" name="group_by_state" context="{'group_by': 'state'}"/>
+          <filter string="Sales Person" name="group_by_agent" context="{'group_by': 'agent_id'}"/>
+        </group>
+      </search>
+    </field>
+  </record>
+
+  <!-- Property Form View -->
+  <record id="view_property_form" model="ir.ui.view">
+    <field name="name">real_estate.property.form</field>
+    <field name="model">real_estate.property</field>
+    <field name="arch" type="xml">
+      <form string="Property">
+        <header>
+          <button name="action_set_available" string="Mark as Available" type="object" invisible="state != 'draft'" class="oe_highlight"/>
+          <button name="action_set_sold" string="Mark as Sold" type="object" invisible="state not in ('available', 'rented')" class="oe_highlight"/>
+          <button name="action_set_cancelled" string="Cancel Property" type="object" invisible="state in ('sold', 'cancelled')"/>
+          <button name="action_reset_draft" string="Reset to Draft" type="object" invisible="state not in ('cancelled', 'available')"/>
+          <button name="%(action_lease_wizard)d" string="Create Lease" type="action" class="oe_highlight" context="{'default_property_id': id}" invisible="state not in ('available', 'rented')"/>
+          <button name="action_print_property_summary" string="Print PDF" type="object"/>
+          <!-- <button name="action_print_property_summary" string="Print Property Summary" type="object"/> -->
+          <field name="state" widget="statusbar" statusbar_visible="draft,available,rented,sold"/>          
+          <button name="action_export_excel" string="Download Excel Report" type="object" class="btn-primary"/>
+        </header>
+        <sheet>
+          <div class="oe_button_box" name="button_box">
+            <button name="action_view_leases" type="object" class="oe_stat_button" icon="fa-file-text-o">
+              <field name="lease_count" widget="statinfo" string="Leases"/>
+            </button>
+            <button name="action_view_maintenances" type="object" class="oe_stat_button" icon="fa-wrench">
+              <field name="maintenance_count" widget="statinfo" string="Maintenance"/>
+            </button>
+          </div>
+          <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+          <widget name="web_ribbon" title="Sold" bg_color="text-bg-warning" invisible="state != 'sold'"/>
+          <widget name="web_ribbon" title="Rented" bg_color="text-bg-info" invisible="state != 'rented'"/>
+          <div class="oe_title">
+            <label for="name" string="Property Title"/>
+            <h1>
+              <field name="name" placeholder="e.g. Luxury Apartment Downtown"/>
+            </h1>
+          </div>
+          <group>
+            <group string="Financial &amp; Type">
+              <field name="property_type"/>
+              <field name="price"/>
+              <field name="deposit"/>
+              <field name="date_availability"/>
+              <field name="image" widget="image" class="oe_avatar" options="{'preview_image': 'image'}"/>
+            </group>
+            <group string="Dimensions &amp; Spaces">
+              <field name="bedrooms"/>
+              <field name="bathrooms"/>
+              <field name="living_area"/>
+              <field name="facades"/>
+              <field name="garage"/>
+              <field name="total_area"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Description">
+              <field name="description" placeholder="Provide a detailed description of the property..."/>
+            </page>
+            <page string="Garden &amp; Outdoor">
+              <group>
+                <field name="garden"/>
+                <field name="garden_area" invisible="not garden"/>
+                <field name="garden_orientation" invisible="not garden"/>
+              </group>
+            </page>
+            <page string="Other Information">
+              <group>
+                <field name="agent_id"/>
+                <field name="postcode"/>
+                <field name="active"/>
+              </group>
+            </page>
+            <page string="Leases">
+                <field name="lease_ids">
+                    <tree create="false">
+                        <field name="name"/>
+                        <field name="tenant_id"/>
+                        <field name="start_date"/>
+                        <field name="end_date"/>
+                    </tree>
+                </field>                                
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_follower_ids"/>
+          <field name="activity_ids"/>
+          <field name="message_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+
+  <!-- Property Kanban View -->
+  <record id="view_property_kanban" model="ir.ui.view">
+    <field name="name">real_estate.property.kanban</field>
+    <field name="model">real_estate.property</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="state" records_draggable="0">
+        <field name="name"/>
+        <field name="price"/>
+        <field name="bedrooms"/>
+        <field name="property_type"/>
+        <field name="state"/>
+        <templates>
+          <t t-name="kanban-box">
+            <div class="oe_kanban_global_click">
+              <div class="oe_kanban_details">
+                <strong class="o_kanban_record_title">
+                  <field name="name"/>
+                </strong>
+                <div class="text-muted mt-1">
+                  Type: <field name="property_type"/>
+                </div>
+                <div class="mt-1">
+                  <strong>Price: </strong><field name="price"/>
+                </div>
+                <div class="mt-1">
+                  Bedrooms: <field name="bedrooms"/>
+                </div>
+              </div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+
+  <!-- Property Action Window -->
+    <record id="action_property" model="ir.actions.act_window">
+        <field name="name">Properties</field>
+        <field name="res_model">real_estate.property</field>
+        <field name="view_mode">tree,kanban,form</field>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Create your first property listing</p>
+    </field>
+  </record>
+</odoo>

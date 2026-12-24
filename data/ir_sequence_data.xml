@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_real_estate_lease" model="ir.sequence">
+            <field name="name">Real Estate Lease</field>
+            <field name="code">real_estate.lease</field>
+            <field name="prefix">LEASE/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_real_estate_maintenance_request" model="ir.sequence">
+            <field name="name">Maintenance Request</field>
+            <field name="code">real_estate.maintenance.request</field>
+            <field name="prefix">MNT/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_lease_payment_cash" model="ir.sequence">
+            <field name="name">Cash Request</field>
+            <field name="code">lease.payment.cash</field>
+            <field name="prefix">CASH/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_lease_payment_check" model="ir.sequence">
+            <field name="name">Check Request</field>
+            <field name="code">lease.payment.check</field>
+            <field name="prefix">CHK/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_lease_payment_bank_transfer" model="ir.sequence">
+            <field name="name">Bank Transfer</field>
+            <field name="code">lease.payment.bank_transfer</field>
+            <field name="prefix">BANK/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_lease_payment_credit_card" model="ir.sequence">
+            <field name="name">Credit Card</field>
+            <field name="code">lease.payment.credit_card</field>
+            <field name="prefix">CC/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_lease_payment_other" model="ir.sequence">
+            <field name="name">Other Payment</field>
+            <field name="code">lease.payment.other</field>
+            <field name="prefix">OTHER/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>

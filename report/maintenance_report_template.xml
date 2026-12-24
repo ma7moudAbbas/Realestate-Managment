@@ -1,0 +1,310 @@
+<odoo>
+    <template id="report_maintenance_summary">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <!-- Header -->
+                        <div class="row">
+                            <div class="col-8">
+                                <h2>Maintenance Work Order: <span t-field="o.name"/></h2>
+                                <p class="text-muted mb-0">
+                                    <strong>Property:</strong> <span t-field="o.property_id.name"/> | 
+                                    <strong>Issue Type:</strong> <span t-field="o.issue_type"/>
+                                </p>
+                            </div>
+                            <div class="col-4 text-end">
+                                <t t-if="o.urgency in ('high', 'emergency')">
+                                    <span class="badge rounded-pill text-bg-danger fs-5 p-2 px-3 me-1"><span t-field="o.urgency"/></span>
+                                </t>
+                                <t t-else="">
+                                    <span class="badge rounded-pill text-bg-info fs-5 p-2 px-3 me-1"><span t-field="o.urgency"/></span>
+                                </t>
+
+                                <t t-if="o.state == 'done'">
+                                    <span class="badge rounded-pill text-bg-success fs-5 p-2 px-3">Done</span>
+                                </t>
+                                <t t-elif="o.state == 'in_progress'">
+                                    <span class="badge rounded-pill text-bg-primary fs-5 p-2 px-3">In Progress</span>
+                                </t>
+                                <t t-elif="o.state == 'new'">
+                                    <span class="badge rounded-pill text-bg-warning fs-5 p-2 px-3">New</span>
+                                </t>
+                                <t t-else="">
+                                    <span class="badge rounded-pill text-bg-secondary fs-5 p-2 px-3"><span t-field="o.state"/></span>
+                                </t>
+                            </div>
+                        </div>
+
+                        <!-- Top KPI Cards: Maintenance Cost, Urgency, Status, Scheduled/Done Date -->
+                        <div class="row mt-4 mb-4">
+                            <div class="col-3">
+                                <div class="card p-3 border rounded shadow-sm text-center bg-light">
+                                    <div class="text-muted text-uppercase small fw-bold">Actual Cost</div>
+                                    <h3 class="mt-2 mb-1 text-danger">
+                                        <span t-field="o.actual_cost" 
+                                              t-options="{'widget': 'monetary', 'display_currency': env.company.currency_id}"/>
+                                    </h3>
+                                    <small class="text-muted">
+                                        Property: <span t-field="o.property_id.name"/>
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="card p-3 border rounded shadow-sm text-center bg-light">
+                                    <div class="text-muted text-uppercase small fw-bold">Urgency Level</div>
+                                    <div class="mt-2 mb-1">
+                                        <t t-if="o.urgency in ('high', 'emergency')">
+                                            <span class="badge text-bg-danger fs-6"><span t-field="o.urgency"/></span>
+                                        </t>
+                                        <t t-elif="o.urgency == 'medium'">
+                                            <span class="badge text-bg-info fs-6"><span t-field="o.urgency"/></span>
+                                        </t>
+                                        <t t-else="">
+                                            <span class="badge text-bg-secondary fs-6"><span t-field="o.urgency"/></span>
+                                        </t>
+                                    </div>
+                                    <small class="text-muted">Issue: <span t-field="o.issue_type"/></small>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="card p-3 border rounded shadow-sm text-center bg-light">
+                                    <div class="text-muted text-uppercase small fw-bold">Current Status</div>
+                                    <div class="mt-2 mb-1">
+                                        <t t-if="o.state == 'done'">
+                                            <span class="badge text-bg-success fs-6">Repaired / Done</span>
+                                        </t>
+                                        <t t-elif="o.state == 'in_progress'">
+                                            <span class="badge text-bg-primary fs-6">In Progress</span>
+                                        </t>
+                                        <t t-elif="o.state == 'new'">
+                                            <span class="badge text-bg-warning fs-6">New</span>
+                                        </t>
+                                        <t t-else="">
+                                            <span class="badge text-bg-secondary fs-6"><span t-field="o.state"/></span>
+                                        </t>
+                                    </div>
+                                    <small class="text-muted">Tech: <span t-field="o.assigned_to.name" t-if="o.assigned_to"/><span t-else="">Unassigned</span></small>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="card p-3 border rounded shadow-sm text-center bg-light">
+                                    <div class="text-muted text-uppercase small fw-bold">Schedule / Done</div>
+                                    <h5 class="mt-2 mb-1 text-primary">
+                                        <span t-field="o.completion_date" t-if="o.completion_date"/>
+                                        <span t-field="o.scheduled_date" t-elif="o.scheduled_date"/>
+                                        <span t-else="" class="text-muted">Not Set</span>
+                                    </h5>
+                                    <small class="text-muted">
+                                        <t t-if="o.completion_date">Completed</t>
+                                        <t t-elif="o.scheduled_date">Scheduled Date</t>
+                                        <t t-else="">Created: <span t-field="o.create_date" t-options="{'widget': 'date'}"/></t>
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Details Row: Request Description & Property/Tenant Info -->
+                        <div class="row mt-4">
+                            <!-- Left Column: Request Details -->
+                            <div class="col-6">
+                                <h5 class="border-bottom pb-1">Request Details &amp; Diagnosis</h5>
+                                <table class="table table-sm table-borderless">
+                                    <tr>
+                                        <td><strong>Reference:</strong></td>
+                                        <td><span t-field="o.name"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Issue Type:</strong></td>
+                                        <td><span t-field="o.issue_type"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Assigned Technician:</strong></td>
+                                        <td>
+                                            <span t-field="o.assigned_to.name" t-if="o.assigned_to"/>
+                                            <span t-else="" class="text-muted">Unassigned</span>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="o.scheduled_date">
+                                        <td><strong>Scheduled Date:</strong></td>
+                                        <td><span t-field="o.scheduled_date"/></td>
+                                    </tr>
+                                    <tr t-if="o.completion_date">
+                                        <td><strong>Completion Date:</strong></td>
+                                        <td><span t-field="o.completion_date"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Actual Maintenance Cost:</strong></td>
+                                        <td>
+                                            <strong class="text-danger">
+                                                <span t-field="o.actual_cost" 
+                                                      t-options="{'widget': 'monetary', 'display_currency': env.company.currency_id}"/>
+                                            </strong>
+                                        </td>
+                                    </tr>
+                                </table>
+
+                                <h6 class="mt-3"><strong>Problem Description:</strong></h6>
+                                <div class="p-2 border rounded bg-light">
+                                    <p class="mb-0 text-muted" t-field="o.description"/>
+                                </div>
+                            </div>
+
+                            <!-- Right Column: Property & Tenant Information -->
+                            <div class="col-6">
+                                <h5 class="border-bottom pb-1">Property &amp; Tenant Information</h5>
+                                <table class="table table-sm table-borderless">
+                                    <tr>
+                                        <td><strong>Property:</strong></td>
+                                        <td><span t-field="o.property_id.name"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Property Type:</strong></td>
+                                        <td><span t-field="o.property_id.property_type"/></td>
+                                    </tr>
+                                    <tr t-if="o.property_id.postcode">
+                                        <td><strong>Postcode / City:</strong></td>
+                                        <td><span t-field="o.property_id.postcode"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Monthly Rent:</strong></td>
+                                        <td>
+                                            <span t-field="o.property_id.price" 
+                                                  t-options="{'widget': 'monetary', 'display_currency': env.company.currency_id}"/>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="o.tenant_id">
+                                        <td><strong>Tenant Name:</strong></td>
+                                        <td><span t-field="o.tenant_id.name"/></td>
+                                    </tr>
+                                    <tr t-if="o.tenant_id and o.tenant_id.phone">
+                                        <td><strong>Tenant Phone:</strong></td>
+                                        <td><span t-field="o.tenant_id.phone"/></td>
+                                    </tr>
+                                    <tr t-if="o.tenant_id and o.tenant_id.email">
+                                        <td><strong>Tenant Email:</strong></td>
+                                        <td><span t-field="o.tenant_id.email"/></td>
+                                    </tr>
+                                    <tr t-if="o.lease_id">
+                                        <td><strong>Related Lease:</strong></td>
+                                        <td><span t-field="o.lease_id.name"/> (<span t-field="o.lease_id.start_date"/> - <span t-field="o.lease_id.end_date"/>)</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Property Lifetime Maintenance History -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between align-items-center border-bottom pb-1">
+                                    <h5 class="mb-0">Property Maintenance History (<span t-field="o.property_id.name"/>)</h5>
+                                    <div>
+                                        <span class="me-3">
+                                            <strong>Total Spent on Property: </strong>
+                                            <span class="text-danger fw-bold" 
+                                                  t-esc="prop_total_costs.get(o.property_id.id, 0.0)" 
+                                                  t-options="{'widget': 'monetary', 'display_currency': env.company.currency_id}"/>
+                                        </span>
+                                        <span>
+                                            <strong>Rent Collected: </strong>
+                                            <span class="text-success fw-bold" 
+                                                  t-esc="prop_collected.get(o.property_id.id, 0.0)" 
+                                                  t-options="{'widget': 'monetary', 'display_currency': env.company.currency_id}"/>
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <t t-set="other_requests" t-value="prop_history.get(o.property_id.id, o.env['real_estate.maintenance.request'])"/>
+                                <t t-if="other_requests">
+                                    <table class="table table-sm table-bordered mt-2">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Reference</th>
+                                                <th>Issue Type</th>
+                                                <th>Urgency</th>
+                                                <th>Technician</th>
+                                                <th>Status</th>
+                                                <th>Date</th>
+                                                <th class="text-end">Cost</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-foreach="other_requests" t-as="m">
+                                                <tr>
+                                                    <td><span t-field="m.name"/></td>
+                                                    <td><span t-field="m.issue_type"/></td>
+                                                    <td>
+                                                        <t t-if="m.urgency in ('high', 'emergency')">
+                                                            <span class="badge text-bg-danger"><span t-field="m.urgency"/></span>
+                                                        </t>
+                                                        <t t-else="">
+                                                            <span class="badge text-bg-secondary"><span t-field="m.urgency"/></span>
+                                                        </t>
+                                                    </td>
+                                                    <td><span t-field="m.assigned_to.name" t-if="m.assigned_to"/><span t-else="" class="text-muted">-</span></td>
+                                                    <td><span t-field="m.state"/></td>
+                                                    <td>
+                                                        <span t-field="m.completion_date" t-if="m.completion_date"/>
+                                                        <span t-field="m.scheduled_date" t-elif="m.scheduled_date"/>
+                                                        <span t-field="m.create_date" t-else="" t-options="{'widget': 'date'}"/>
+                                                    </td>
+                                                    <td class="text-end">
+                                                        <span t-field="m.actual_cost" 
+                                                              t-options="{'widget': 'monetary', 'display_currency': env.company.currency_id}"/>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                        <tfoot>
+                                            <tr class="table-light fw-bold">
+                                                <td colspan="6" class="text-end">Lifetime Maintenance on this Property:</td>
+                                                <td class="text-end text-danger">
+                                                    <span t-esc="prop_total_costs.get(o.property_id.id, 0.0)" 
+                                                          t-options="{'widget': 'monetary', 'display_currency': env.company.currency_id}"/>
+                                                </td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </t>
+                                <t t-else="">
+                                    <p class="text-muted mt-2">No other maintenance requests recorded for this property.</p>
+                                </t>
+                            </div>
+                        </div>
+
+                        <!-- Signatures Section -->
+                        <div class="row mt-5">
+                            <div class="col-6">
+                                <div class="border rounded p-3 text-center" style="min-height: 100px;">
+                                    <p class="text-muted mb-4 small text-uppercase">Technician Signature</p>
+                                    <div class="border-top pt-2">
+                                        <small class="text-muted">Date &amp; Signature</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="border rounded p-3 text-center" style="min-height: 100px;">
+                                    <p class="text-muted mb-4 small text-uppercase">Tenant / Property Manager Sign-off</p>
+                                    <div class="border-top pt-2">
+                                        <small class="text-muted">Date &amp; Signature</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Footer Note -->
+                        <div class="row mt-4">
+                            <div class="col-12 text-end">
+                                <p class="text-muted">
+                                    <small>
+                                        Generated on <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%Y-%m-%d %H:%M')"/>
+                                    </small>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
