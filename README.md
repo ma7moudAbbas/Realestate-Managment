@@ -6,10 +6,10 @@ Built with Odoo 17 conventions: model constraints and workflows, security groups
 
 ## Screenshots
 
-| Backend — Properties | Backend — Lease contract |
+| Properties | Lease contract |
 |---|---|
 | ![Properties list](docs/screenshots/01-properties-backend.png) | ![Lease form](docs/screenshots/02-lease-form.png) |
-| **Backend — Maintenance Kanban** | **Website — Public property listings** |
+| **Maintenance Kanban** | **Website — Public property listings** |
 | ![Maintenance kanban](docs/screenshots/03-maintenance-kanban.png) | ![Website listings](docs/screenshots/04-website-properties.png) |
 | **Website — Property detail** | **Portal — My leases** |
 | ![Property detail](docs/screenshots/05-property-detail.png) | ![Portal leases](docs/screenshots/06-portal-leases.png) |
