@@ -1,6 +1,6 @@
 # Real Estate Management — Odoo 17
 
-A portfolio-quality Odoo 17 addon for managing residential and commercial property operations end to end: property inventory, tenants, lease contracts, rent payments, maintenance, CRM leads, a tenant portal, a public website listing, and a small JSON API.
+Odoo 17 addon for managing residential and commercial property operations end to end: property inventory, tenants, lease contracts, rent payments, maintenance, CRM leads, a tenant portal, a public website listing, and a JSON API.
 
 Built with Odoo 17 conventions: model constraints and workflows, security groups with record rules, QWeb views and reports, scheduled actions, portal and website controllers, Odoo unit/HttpCase tests, and GitHub Actions CI.
 
@@ -17,7 +17,7 @@ Built with Odoo 17 conventions: model constraints and workflows, security groups
 ## Features
 
 ### Backend operations
-- **Property portfolio**: Kanban, list, and form views; lifecycle states (`draft`, `available`, `rented`, `sold`, `cancelled`); image upload; smart buttons for leases and maintenance; PDF summary and Excel export actions.
+- **Property**: Kanban, list, and form views; lifecycle states (`draft`, `available`, `rented`, `sold`, `cancelled`); image upload; smart buttons for leases and maintenance; PDF summary and Excel export actions.
 - **Tenants**: contact details, age and unique-email validation, CRM lead source, lease smart button, and one-click portal user creation linked to the tenant record.
 - **Leases**: sequence-generated references; date, financial, and overlapping-lease constraints; Draft → Active → Expired/Cancelled workflow; automated property state synchronization; payment and maintenance cost totals; lease PDF report.
 - **Payments**: `lease.payment` model with method-based sequences (cash, check, bank transfer, credit card, other), payment states, late-fee fields, and computed lease totals per method.
@@ -247,6 +247,6 @@ real_estate/
 
 ## Author & License
 
-**Author:** Mahmoud Abbas Mohamed — [github.com/ma7moudAbbas](https://github.com/ma7moudAbbas)
+**Author:** Mahmoud Abbas Mohamed
 
 **License:** LGPL-3
